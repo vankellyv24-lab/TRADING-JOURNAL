@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trading Journal Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Refined color scheme with subtle gradients */
+        .gradient-bg { 
+            background: linear-gradient(135deg, #0a0f1a 0%, #141e2e 50%, #0a0f1a 100%);
+            background-attachment: fixed;
+        }
+        .card-gradient { 
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.8) 0%, rgba(51, 65, 85, 0.6) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 115, 137, 0.2);
+        }
+        .stat-card-gradient { 
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.8) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 115, 137, 0.15);
+        }
+        
+        /* Subtle, elegant glows */
+        .glow-emerald { box-shadow: 0 4px 20px rgba(16, 185, 129, 0.15); }
+        .glow-blue { box-shadow: 0 4px 20px rgba(59, 130, 246, 0.15); }
+        .glow-red { box-shadow: 0 4px 20px rgba(239, 68, 68, 0.15); }
+        .glow-yellow { box-shadow: 0 4px 20px rgba(234, 179, 8, 0.15); }
+        
+        /* Refined input focus states */
+        .input-focus:focus { 
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.15);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+        
+        /* Smooth table hover */
+        .table-row-hover:hover { 
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.05) 0%, rgba(59, 130, 246, 0.05) 100%);
+            transform: translateY(-1px);
+            transition: all 0.2s ease;
+        }
+        
+        /* Enhanced modal backdrop */
+        .modal-backdrop { 
+            backdrop-filter: blur(12px);
+            background: rgba(0, 0, 0, 0.7);
+        }
+        
+        /* Refined button gradients */
+        .btn-gradient { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
+            transition: all 0.3s ease;
+        }
+        .btn-gradient:hover { 
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+            transform: translateY(-2px);
+        }
+        .btn-gradient:active {
+            transform: translateY(0);
+        }
+        
+        /* Elegant scrollbar */
+        .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+        .scrollbar-thin::-webkit-scrollbar-track { background: rgba(30, 41, 59, 0.5); }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.5); border-radius: 3px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.7); }
+        
+        /* Smooth transitions for all interactive elements */
+        * {
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            .stat-card-gradient {
+                padding: 1rem;
+            }
+            .table-responsive {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+            .table-responsive table {
+                min-width: 800px;
+            }
+            .modal-content {
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+        }
+    </style>
+</head>
+<body class="gradient-bg text-gray-100 min-h-screen scrollbar-thin">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="mb-10 text-center">
+            <div class="inline-flex items-center justify-center mb-4">
+                <div class="w-16 h-16 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-2xl flex items-center justify-center glow-emerald">
+                    <i class="fas fa-chart-line text-3xl text-white"></i>
+                </div>
+            </div>
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-3">Trading Journal Tracker</h1>
+            <p class="text-gray-400 text-sm md:text-base lg:text-lg">Track your trades and improve your performance</p>
+        </header>
+
+        <!-- Statistics Dashboard -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-10">
+            <div class="stat-card-gradient rounded-2xl p-5 md:p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-gray-400 text-xs md:text-sm font-medium tracking-wide">Total Trades</h3>
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-blue-500/10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-exchange-alt text-blue-400 text-sm md:text-base"></i>
+                    </div>
+                </div>
+                <p id="totalTrades" class="text-2xl md:text-3xl font-bold text-white tracking-tight">0</p>
+            </div>
+            <div class="stat-card-gradient rounded-2xl p-5 md:p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-gray-400 text-xs md:text-sm font-medium tracking-wide">Win Rate</h3>
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-trophy text-emerald-400 text-sm md:text-base"></i>
+                    </div>
+                </div>
+                <p id="winRate" class="text-2xl md:text-3xl font-bold text-emerald-400 tracking-tight">0%</p>
+            </div>
+            <div class="stat-card-gradient rounded-2xl p-5 md:p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-gray-400 text-xs md:text-sm font-medium tracking-wide">Total P&L</h3>
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-purple-500/10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-dollar-sign text-purple-400 text-sm md:text-base"></i>
+                    </div>
+                </div>
+                <p id="totalPnL" class="text-2xl md:text-3xl font-bold text-white tracking-tight">$0.00</p>
+            </div>
+            <div class="stat-card-gradient rounded-2xl p-5 md:p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-gray-400 text-xs md:text-sm font-medium tracking-wide">Average P&L</h3>
+                    <div class="w-8 h-8 md:w-10 md:h-10 bg-cyan-500/10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-bar text-cyan-400 text-sm md:text-base"></i>
+                    </div>
+                </div>
+                <p id="avgPnL" class="text-2xl md:text-3xl font-bold text-white tracking-tight">$0.00</p>
+            </div>
+        </div>
+
+        <!-- Add Trade Form -->
+        <div class="card-gradient rounded-2xl p-4 md:p-6 lg:p-8 mb-10 shadow-xl">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-plus text-emerald-400 text-lg"></i>
+                </div>
+                <h2 class="text-xl md:text-2xl font-semibold text-emerald-400 tracking-tight">Add New Trade</h2>
+            </div>
+            <form id="tradeForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-calendar-alt mr-2 text-emerald-400/70"></i>Date</label>
+                    <input type="date" id="tradeDate" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-tag mr-2 text-emerald-400/70"></i>Symbol</label>
+                    <input type="text" id="tradeSymbol" required placeholder="e.g., EURUSD" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-chart-line mr-2 text-emerald-400/70"></i>Instrument Type</label>
+                    <select id="instrumentType" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="forex">Forex</option>
+                        <option value="cfd">CFD</option>
+                        <option value="crypto">Crypto</option>
+                        <option value="stocks">Stocks</option>
+                        <option value="indices">Indices</option>
+                        <option value="commodities">Commodities</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-arrows-alt-v mr-2 text-emerald-400/70"></i>Trade Type</label>
+                    <select id="tradeType" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="long">Long</option>
+                        <option value="short">Short</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-sign-in-alt mr-2 text-emerald-400/70"></i>Entry Price</label>
+                    <input type="number" id="entryPrice" required step="0.00001" placeholder="0.00000" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-bullseye mr-2 text-emerald-400/70"></i>Take Profit</label>
+                    <input type="number" id="tpPrice" step="0.00001" placeholder="0.00000" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-shield-alt mr-2 text-emerald-400/70"></i>Stop Loss</label>
+                    <input type="number" id="slPrice" step="0.00001" placeholder="0.00000" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-cubes mr-2 text-emerald-400/70"></i>Lot Size</label>
+                    <input type="number" id="lotSize" required step="0.01" placeholder="0.01" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-layer-group mr-2 text-emerald-400/70"></i>Lot Type</label>
+                    <select id="lotType" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="standard">Standard (1.00)</option>
+                        <option value="mini">Mini (0.10)</option>
+                        <option value="micro">Micro (0.01)</option>
+                        <option value="nano">Nano (0.001)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-dollar-sign mr-2 text-emerald-400/70"></i>Account Currency</label>
+                    <select id="accountCurrency" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CAD">CAD</option>
+                        <option value="CHF">CHF</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-check-circle mr-2 text-emerald-400/70"></i>Exit Type</label>
+                    <div class="flex gap-4 md:gap-6 flex-wrap">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="exitType" value="tp" class="w-4 h-4 text-emerald-500 focus:ring-emerald-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Take Profit Hit</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="exitType" value="sl" class="w-4 h-4 text-red-500 focus:ring-red-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Stop Loss Hit</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="exitType" value="trailing" class="w-4 h-4 text-yellow-500 focus:ring-yellow-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Trailing Stop</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="exitType" value="manual" class="w-4 h-4 text-blue-500 focus:ring-blue-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Manual Exit</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Trailing Stop: SL hit in profit zone (above entry for Long, below entry for Short)</p>
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-coins mr-2 text-emerald-400/70"></i>P&L ($)</label>
+                    <input type="number" id="pnl" step="0.01" placeholder="Auto-calculated or enter manually" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                    <p class="text-xs text-gray-500 mt-1">Auto-calculated when TP/SL is selected. Enter manually for manual exit.</p>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-chess-knight mr-2 text-emerald-400/70"></i>Strategy</label>
+                    <input type="text" id="strategy" placeholder="e.g., Breakout" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-sticky-note mr-2 text-emerald-400/70"></i>Notes</label>
+                    <input type="text" id="notes" placeholder="Trade notes..." class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-images mr-2 text-emerald-400/70"></i>Chart Images by Timeframe</label>
+                    <div id="timeframeImages" class="space-y-3">
+                        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+                            <select class="bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300" id="timeframeSelect">
+                                <option value="1m">1M</option>
+                                <option value="5m">5M</option>
+                                <option value="15m">15M</option>
+                                <option value="30m">30M</option>
+                                <option value="1h">1H</option>
+                                <option value="4h">4H</option>
+                                <option value="1d">1D</option>
+                                <option value="1w">1W</option>
+                            </select>
+                            <input type="file" id="tradeImage" accept="image/*" class="flex-1 bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                            <button type="button" onclick="addTimeframeImage()" class="bg-blue-600/80 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 hover:shadow-lg glow-blue whitespace-nowrap">
+                                <i class="fas fa-plus mr-2"></i>Add
+                            </button>
+                        </div>
+                        <div id="addedTimeframes" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+                <div class="md:col-span-2 lg:col-span-3">
+                    <button type="submit" class="btn-gradient text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 hover:shadow-lg glow-emerald">
+                        <i class="fas fa-plus-circle mr-2"></i>Add Trade
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Trade List -->
+        <div class="card-gradient rounded-2xl p-4 md:p-6 lg:p-8 shadow-xl">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-500/10 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-history text-emerald-400 text-lg"></i>
+                    </div>
+                    <h2 class="text-xl md:text-2xl font-semibold text-emerald-400 tracking-tight">Trade History</h2>
+                </div>
+                <button id="clearAll" class="bg-red-600/80 hover:bg-red-600 text-white text-sm px-5 py-2 rounded-xl transition-all duration-300 hover:shadow-lg glow-red whitespace-nowrap">
+                    <i class="fas fa-trash-alt mr-2"></i>Clear All
+                </button>
+            </div>
+            <div class="overflow-x-auto scrollbar-thin table-responsive">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left text-gray-400 text-xs md:text-sm border-b border-gray-700/30">
+                            <th class="pb-3 px-3 font-medium tracking-wide">Date</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Symbol</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Type</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Entry</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">TP</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">SL</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Lot Size</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">P&L</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Strategy</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Notes</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Charts</th>
+                            <th class="pb-3 px-3 font-medium tracking-wide">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tradeList" class="text-sm">
+                        <!-- Trades will be inserted here -->
+                    </tbody>
+                </table>
+                <p id="noTrades" class="text-center text-gray-500 py-12 text-lg"><i class="fas fa-inbox text-4xl mb-3 block text-gray-600"></i>No trades recorded yet</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image View Modal -->
+    <div id="imageModal" class="fixed inset-0 bg-black/95 modal-backdrop hidden items-center justify-center z-[100] p-4">
+        <div class="relative max-w-5xl max-h-[90vh] p-4 md:p-6 w-full flex flex-col">
+            <button onclick="closeImageModal()" class="absolute top-2 md:top-4 right-2 md:right-4 w-10 h-10 bg-gray-800/60 hover:bg-gray-700/80 backdrop-blur-sm rounded-full flex items-center justify-center text-white text-xl transition-all duration-300 z-20">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="timeframeTabs" class="flex gap-2 mb-4 md:mb-6 justify-center flex-wrap z-10"></div>
+            <div class="flex-1 flex items-center justify-center overflow-hidden">
+                <img id="modalImage" src="" alt="Chart" class="max-w-full max-h-[70vh] object-contain rounded-2xl shadow-2xl">
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="fixed inset-0 bg-black/70 modal-backdrop hidden items-center justify-center z-50 p-4">
+        <div class="card-gradient rounded-2xl p-4 md:p-6 lg:p-8 w-full max-w-2xl mx-4 max-h-screen overflow-y-auto shadow-2xl modal-content">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 bg-blue-500/10 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-edit text-blue-400 text-lg"></i>
+                </div>
+                <h2 class="text-xl md:text-2xl font-semibold text-emerald-400 tracking-tight">Edit Trade</h2>
+            </div>
+            <form id="editForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <input type="hidden" id="editId">
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-calendar-alt mr-2 text-emerald-400/70"></i>Date</label>
+                    <input type="date" id="editDate" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-tag mr-2 text-emerald-400/70"></i>Symbol</label>
+                    <input type="text" id="editSymbol" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-chart-line mr-2 text-emerald-400/70"></i>Instrument Type</label>
+                    <select id="editInstrumentType" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="forex">Forex</option>
+                        <option value="cfd">CFD</option>
+                        <option value="crypto">Crypto</option>
+                        <option value="stocks">Stocks</option>
+                        <option value="indices">Indices</option>
+                        <option value="commodities">Commodities</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-arrows-alt-v mr-2 text-emerald-400/70"></i>Trade Type</label>
+                    <select id="editType" required class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="long">Long</option>
+                        <option value="short">Short</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-sign-in-alt mr-2 text-emerald-400/70"></i>Entry Price</label>
+                    <input type="number" id="editEntryPrice" required step="0.00001" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-bullseye mr-2 text-emerald-400/70"></i>Take Profit</label>
+                    <input type="number" id="editTpPrice" step="0.00001" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-shield-alt mr-2 text-emerald-400/70"></i>Stop Loss</label>
+                    <input type="number" id="editSlPrice" step="0.00001" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-cubes mr-2 text-emerald-400/70"></i>Lot Size</label>
+                    <input type="number" id="editLotSize" required step="0.01" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-layer-group mr-2 text-emerald-400/70"></i>Lot Type</label>
+                    <select id="editLotType" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="standard">Standard (1.00)</option>
+                        <option value="mini">Mini (0.10)</option>
+                        <option value="micro">Micro (0.01)</option>
+                        <option value="nano">Nano (0.001)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-dollar-sign mr-2 text-emerald-400/70"></i>Account Currency</label>
+                    <select id="editAccountCurrency" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                        <option value="USD">USD</option>
+                        <option value="EUR">EUR</option>
+                        <option value="GBP">GBP</option>
+                        <option value="JPY">JPY</option>
+                        <option value="AUD">AUD</option>
+                        <option value="CAD">CAD</option>
+                        <option value="CHF">CHF</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-check-circle mr-2 text-emerald-400/70"></i>Exit Type</label>
+                    <div class="flex gap-4 md:gap-6 flex-wrap">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="editExitType" value="tp" class="w-4 h-4 text-emerald-500 focus:ring-emerald-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Take Profit Hit</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="editExitType" value="sl" class="w-4 h-4 text-red-500 focus:ring-red-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Stop Loss Hit</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="editExitType" value="trailing" class="w-4 h-4 text-yellow-500 focus:ring-yellow-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Trailing Stop</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="radio" name="editExitType" value="manual" class="w-4 h-4 text-blue-500 focus:ring-blue-500/50 bg-gray-800/40 border-gray-700/50">
+                            <span class="text-gray-300 text-sm">Manual Exit</span>
+                        </label>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Trailing Stop: SL hit in profit zone (above entry for Long, below entry for Short)</p>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-coins mr-2 text-emerald-400/70"></i>P&L ($)</label>
+                    <input type="number" id="editPnl" step="0.01" placeholder="Auto-calculated or enter manually" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                    <p class="text-xs text-gray-500 mt-1">Auto-calculated when TP/SL is selected. Enter manually for manual exit.</p>
+                </div>
+                <div>
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-chess-knight mr-2 text-emerald-400/70"></i>Strategy</label>
+                    <input type="text" id="editStrategy" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-sticky-note mr-2 text-emerald-400/70"></i>Notes</label>
+                    <input type="text" id="editNotes" class="w-full bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300 placeholder-gray-500">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs md:text-sm text-gray-400 mb-2 font-medium tracking-wide"><i class="fas fa-images mr-2 text-emerald-400/70"></i>Chart Images by Timeframe</label>
+                    <div id="editTimeframeImages" class="space-y-3">
+                        <div class="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
+                            <select class="bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300" id="editTimeframeSelect">
+                                <option value="1m">1M</option>
+                                <option value="5m">5M</option>
+                                <option value="15m">15M</option>
+                                <option value="30m">30M</option>
+                                <option value="1h">1H</option>
+                                <option value="4h">4H</option>
+                                <option value="1d">1D</option>
+                                <option value="1w">1W</option>
+                            </select>
+                            <input type="file" id="editImage" accept="image/*" class="flex-1 bg-gray-800/40 border border-gray-700/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-emerald-500/50 input-focus transition-all duration-300">
+                            <button type="button" onclick="addEditTimeframeImage()" class="bg-blue-600/80 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 hover:shadow-lg glow-blue whitespace-nowrap">
+                                <i class="fas fa-plus mr-2"></i>Add
+                            </button>
+                        </div>
+                        <div id="editAddedTimeframes" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+                <div class="col-span-2 flex gap-4 mt-6">
+                    <button type="submit" class="btn-gradient text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 hover:shadow-lg glow-emerald">
+                        <i class="fas fa-save mr-2"></i>Save Changes
+                    </button>
+                    <button type="button" id="cancelEdit" class="bg-gray-600 hover:bg-gray-700 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 hover:shadow-lg">
+                        <i class="fas fa-times mr-2"></i>Cancel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Initialize trades from localStorage
+        let trades = JSON.parse(localStorage.getItem('trades')) || [];
+        
+        // Temporary storage for images being added
+        let tempImages = {};
+        let editTempImages = {};
+        let currentViewingTrade = null;
+        let currentTimeframe = null;
+
+        // DOM Elements
+        const tradeForm = document.getElementById('tradeForm');
+        const tradeList = document.getElementById('tradeList');
+        const noTrades = document.getElementById('noTrades');
+        const editModal = document.getElementById('editModal');
+        const editForm = document.getElementById('editForm');
+        const cancelEdit = document.getElementById('cancelEdit');
+        const clearAll = document.getElementById('clearAll');
+
+        // Statistics Elements
+        const totalTradesEl = document.getElementById('totalTrades');
+        const winRateEl = document.getElementById('winRate');
+        const totalPnLEl = document.getElementById('totalPnL');
+        const avgPnLEl = document.getElementById('avgPnL');
+
+        // Save trades to localStorage
+        function saveTrades() {
+            localStorage.setItem('trades', JSON.stringify(trades));
+        }
+
+        // Update statistics
+        function updateStats() {
+            const total = trades.length;
+            const wins = trades.filter(t => t.pnl > 0).length;
+            const winRate = total > 0 ? ((wins / total) * 100).toFixed(1) : 0;
+            const totalPnL = trades.reduce((sum, t) => sum + parseFloat(t.pnl), 0);
+            const avgPnL = total > 0 ? (totalPnL / total).toFixed(2) : 0;
+
+            totalTradesEl.textContent = total;
+            winRateEl.textContent = `${winRate}%`;
+            totalPnLEl.textContent = `$${totalPnL.toFixed(2)}`;
+            totalPnLEl.className = `text-3xl font-bold ${totalPnL >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+            avgPnLEl.textContent = `$${avgPnL}`;
+            avgPnLEl.className = `text-3xl font-bold ${avgPnL >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+        }
+
+        // Render trade list
+        function renderTrades() {
+            if (trades.length === 0) {
+                tradeList.innerHTML = '';
+                noTrades.classList.remove('hidden');
+            } else {
+                noTrades.classList.add('hidden');
+                tradeList.innerHTML = trades.map(trade => `
+                    <tr class="border-b border-gray-700/50 table-row-hover transition-all duration-300">
+                        <td class="py-4 px-3">${trade.date}</td>
+                        <td class="py-4 px-3 font-semibold text-white">${trade.symbol}</td>
+                        <td class="py-4 px-3">
+                            <span class="px-3 py-1 rounded-lg text-xs font-semibold ${trade.type === 'long' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-red-500/20 text-red-400 border border-red-500/30'}">
+                                ${trade.type.toUpperCase()}
+                            </span>
+                        </td>
+                        <td class="py-4 px-3 text-gray-300">$${parseFloat(trade.entryPrice).toFixed(2)}</td>
+                        <td class="py-4 px-3 text-gray-300">${trade.tp ? '$' + parseFloat(trade.tp).toFixed(2) : '-'}</td>
+                        <td class="py-4 px-3 text-gray-300">${trade.sl ? '$' + parseFloat(trade.sl).toFixed(2) : '-'}</td>
+                        <td class="py-4 px-3 text-gray-300">${trade.lotSize}</td>
+                        <td class="py-4 px-3 font-semibold ${trade.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}">
+                            $${parseFloat(trade.pnl).toFixed(2)}
+                        </td>
+                        <td class="py-4 px-3 text-gray-300">${trade.strategy || '-'}</td>
+                        <td class="py-4 px-3 max-w-40 truncate text-gray-300">${trade.notes || '-'}</td>
+                        <td class="py-4 px-3">
+                            ${trade.images && Object.keys(trade.images).length > 0 
+                                ? Object.keys(trade.images).map(tf => `<span class="inline-block px-2 py-1 bg-emerald-500/20 text-emerald-400 rounded-lg text-xs mr-1 cursor-pointer hover:bg-emerald-500/30 border border-emerald-500/30 transition-all duration-300" onclick="viewImage('${trade.id}', '${tf}')">${tf.toUpperCase()}</span>`).join('')
+                                : '<span class="text-gray-500">-</span>'}
+                        </td>
+                        <td class="py-4 px-3">
+                            <button onclick="editTrade('${trade.id}')" class="text-blue-400 hover:text-blue-300 mr-3 transition-colors duration-300"><i class="fas fa-edit"></i></button>
+                            <button onclick="deleteTrade('${trade.id}')" class="text-red-400 hover:text-red-300 transition-colors duration-300"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            updateStats();
+        }
+
+        // Convert image to base64
+        function imageToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Add timeframe image to temp storage
+        function addTimeframeImage() {
+            const timeframe = document.getElementById('timeframeSelect').value;
+            const imageFile = document.getElementById('tradeImage').files[0];
+            if (imageFile) {
+                imageToBase64(imageFile).then(base64 => {
+                    tempImages[timeframe] = base64;
+                    updateAddedTimeframes();
+                    document.getElementById('tradeImage').value = '';
+                });
+            }
+        }
+
+        // Update display of added timeframes
+        function updateAddedTimeframes() {
+            const container = document.getElementById('addedTimeframes');
+            container.innerHTML = Object.keys(tempImages).map(tf => `
+                <span class="inline-flex items-center gap-1 px-2 py-1 bg-emerald-900 text-emerald-300 rounded text-xs">
+                    ${tf.toUpperCase()}
+                    <button type="button" onclick="removeTimeframeImage('${tf}')" class="hover:text-red-400">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        // Remove timeframe image
+        function removeTimeframeImage(timeframe) {
+            delete tempImages[timeframe];
+            updateAddedTimeframes();
+        }
+
+        // Add timeframe image in edit modal
+        function addEditTimeframeImage() {
+            const timeframe = document.getElementById('editTimeframeSelect').value;
+            const imageFile = document.getElementById('editImage').files[0];
+            if (imageFile) {
+                imageToBase64(imageFile).then(base64 => {
+                    editTempImages[timeframe] = base64;
+                    updateEditAddedTimeframes();
+                    document.getElementById('editImage').value = '';
+                });
+            }
+        }
+
+        // Update display of added timeframes in edit
+        function updateEditAddedTimeframes() {
+            const container = document.getElementById('editAddedTimeframes');
+            container.innerHTML = Object.keys(editTempImages).map(tf => `
+                <span class="inline-flex items-center gap-1 px-2 py-1 bg-emerald-900 text-emerald-300 rounded text-xs">
+                    ${tf.toUpperCase()} (new)
+                    <button type="button" onclick="removeEditTimeframeImage('${tf}')" class="hover:text-red-400">&times;</button>
+                </span>
+            `).join('');
+        }
+
+        // Remove timeframe image in edit
+        function removeEditTimeframeImage(timeframe) {
+            delete editTempImages[timeframe];
+            updateEditAddedTimeframes();
+        }
+
+        // Get pip value based on instrument and symbol
+        function getPipValue(symbol, instrumentType) {
+            const symbolUpper = symbol.toUpperCase();
+            
+            if (instrumentType === 'forex') {
+                // JPY pairs have different pip value (0.01 instead of 0.0001)
+                if (symbolUpper.includes('JPY')) {
+                    return 0.01;
+                }
+                // Most forex pairs use 0.0001
+                return 0.0001;
+            } else if (instrumentType === 'cfd') {
+                // CFDs typically use 0.01 for indices, 0.0001 for others
+                if (symbolUpper.includes('US30') || symbolUpper.includes('UK100') || symbolUpper.includes('GER40')) {
+                    return 0.01;
+                }
+                return 0.0001;
+            } else if (instrumentType === 'crypto') {
+                // Crypto typically uses smaller increments
+                return 0.00001;
+            } else if (instrumentType === 'stocks') {
+                // Stocks typically use 0.01
+                return 0.01;
+            } else if (instrumentType === 'indices') {
+                // Indices typically use 0.01 or 0.1
+                return 0.01;
+            } else if (instrumentType === 'commodities') {
+                // Gold/Silver use 0.01, Oil uses 0.01
+                return 0.01;
+            }
+            return 0.0001; // Default
+        }
+
+        // Get contract size based on instrument type
+        function getContractSize(instrumentType, lotType) {
+            const lotMultipliers = {
+                'standard': 1,
+                'mini': 0.1,
+                'micro': 0.01,
+                'nano': 0.001
+            };
+            const multiplier = lotMultipliers[lotType] || 1;
+            
+            if (instrumentType === 'forex') {
+                return 100000 * multiplier; // Standard lot = 100,000 units
+            } else if (instrumentType === 'cfd') {
+                return 100 * multiplier; // CFDs typically have smaller contract sizes
+            } else if (instrumentType === 'crypto') {
+                return 1 * multiplier; // Crypto typically 1 unit per contract
+            } else if (instrumentType === 'stocks') {
+                return 100 * multiplier; // Stocks typically 100 shares per contract
+            } else if (instrumentType === 'indices') {
+                return 1 * multiplier; // Indices typically 1 point per contract
+            } else if (instrumentType === 'commodities') {
+                return 100 * multiplier; // Commodities typically 100 units per contract
+            }
+            return 100000 * multiplier; // Default to forex
+        }
+
+        // Calculate P&L based on trade parameters
+        function calculatePnL() {
+            const entryPrice = parseFloat(document.getElementById('entryPrice').value) || 0;
+            const tpPrice = parseFloat(document.getElementById('tpPrice').value) || 0;
+            const slPrice = parseFloat(document.getElementById('slPrice').value) || 0;
+            const lotSize = parseFloat(document.getElementById('lotSize').value) || 0;
+            const lotType = document.getElementById('lotType').value;
+            const instrumentType = document.getElementById('instrumentType').value;
+            const tradeType = document.getElementById('tradeType').value;
+            const symbol = document.getElementById('tradeSymbol').value;
+            const accountCurrency = document.getElementById('accountCurrency').value;
+            const exitType = document.querySelector('input[name="exitType"]:checked')?.value;
+            
+            if (!entryPrice || !lotSize || !exitType) return;
+            
+            let exitPrice = 0;
+            if (exitType === 'tp') {
+                exitPrice = tpPrice;
+            } else if (exitType === 'sl') {
+                exitPrice = slPrice;
+            } else if (exitType === 'trailing') {
+                exitPrice = slPrice;
+            } else {
+                return; // Manual exit, don't auto-calculate
+            }
+            
+            if (!exitPrice) return;
+            
+            const pipValue = getPipValue(symbol, instrumentType);
+            const contractSize = getContractSize(instrumentType, lotType);
+            
+            let pnl = 0;
+            
+            if (instrumentType === 'forex') {
+                // Forex P&L calculation
+                // P&L = (Exit Price - Entry Price) / Pip Value * Contract Size * Lot Size
+                const priceDifference = exitPrice - entryPrice;
+                pnl = (priceDifference / pipValue) * contractSize * lotSize;
+                
+                // For JPY pairs, account for the different pip value
+                if (symbol.toUpperCase().includes('JPY')) {
+                    pnl = priceDifference * contractSize * lotSize * 100; // JPY pairs calculation
+                }
+                
+                // Currency conversion (simplified - in real trading you'd need live rates)
+                if (accountCurrency !== 'USD') {
+                    // This is a simplified conversion - in reality you'd need live exchange rates
+                    const conversionRates = {
+                        'EUR': 1.1,
+                        'GBP': 1.25,
+                        'JPY': 0.007,
+                        'AUD': 0.65,
+                        'CAD': 0.75,
+                        'CHF': 1.1
+                    };
+                    pnl = pnl * (conversionRates[accountCurrency] || 1);
+                }
+            } else if (instrumentType === 'cfd') {
+                // CFD P&L calculation
+                // P&L = (Exit Price - Entry Price) * Contract Size * Lot Size
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'crypto') {
+                // Crypto P&L calculation
+                // P&L = (Exit Price - Entry Price) * Contract Size * Lot Size
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'stocks') {
+                // Stocks P&L calculation
+                // P&L = (Exit Price - Entry Price) * Contract Size * Lot Size
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'indices') {
+                // Indices P&L calculation
+                // P&L = (Exit Price - Entry Price) * Contract Size * Lot Size
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'commodities') {
+                // Commodities P&L calculation
+                // P&L = (Exit Price - Entry Price) * Contract Size * Lot Size
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            }
+            
+            // Apply short trade logic (reverse the sign)
+            if (tradeType === 'short') {
+                pnl = -pnl;
+            }
+            
+            document.getElementById('pnl').value = pnl.toFixed(2);
+        }
+
+        // Add event listeners for auto-calculation
+        document.getElementById('entryPrice').addEventListener('input', calculatePnL);
+        document.getElementById('tpPrice').addEventListener('input', calculatePnL);
+        document.getElementById('slPrice').addEventListener('input', calculatePnL);
+        document.getElementById('lotSize').addEventListener('input', calculatePnL);
+        document.getElementById('lotType').addEventListener('change', calculatePnL);
+        document.getElementById('instrumentType').addEventListener('change', calculatePnL);
+        document.getElementById('accountCurrency').addEventListener('change', calculatePnL);
+        document.getElementById('tradeType').addEventListener('change', calculatePnL);
+        document.getElementById('tradeSymbol').addEventListener('input', calculatePnL);
+        document.querySelectorAll('input[name="exitType"]').forEach(radio => {
+            radio.addEventListener('change', calculatePnL);
+        });
+
+        // Add new trade
+        tradeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const exitType = document.querySelector('input[name="exitType"]:checked')?.value || 'manual';
+            const trade = {
+                id: Date.now().toString(),
+                date: document.getElementById('tradeDate').value,
+                symbol: document.getElementById('tradeSymbol').value.toUpperCase(),
+                instrumentType: document.getElementById('instrumentType').value,
+                type: document.getElementById('tradeType').value,
+                entryPrice: document.getElementById('entryPrice').value,
+                tp: document.getElementById('tpPrice').value,
+                sl: document.getElementById('slPrice').value,
+                lotSize: document.getElementById('lotSize').value,
+                lotType: document.getElementById('lotType').value,
+                accountCurrency: document.getElementById('accountCurrency').value,
+                exitType: exitType,
+                pnl: document.getElementById('pnl').value || 0,
+                strategy: document.getElementById('strategy').value,
+                notes: document.getElementById('notes').value,
+                images: {...tempImages}
+            };
+            trades.push(trade);
+            saveTrades();
+            renderTrades();
+            tradeForm.reset();
+            tempImages = {};
+            updateAddedTimeframes();
+            // Set default date to today
+            document.getElementById('tradeDate').valueAsDate = new Date();
+        });
+
+        // Delete trade
+        function deleteTrade(id) {
+            if (confirm('Are you sure you want to delete this trade?')) {
+                trades = trades.filter(t => t.id !== id);
+                saveTrades();
+                renderTrades();
+            }
+        }
+
+        // View image modal
+        function viewImage(id, timeframe) {
+            const trade = trades.find(t => t.id === id);
+            if (trade && trade.images && trade.images[timeframe]) {
+                currentViewingTrade = id;
+                currentTimeframe = timeframe;
+                document.getElementById('modalImage').src = trade.images[timeframe];
+                
+                // Create timeframe tabs
+                const tabsContainer = document.getElementById('timeframeTabs');
+                tabsContainer.innerHTML = Object.keys(trade.images).map(tf => `
+                    <button onclick="switchTimeframe('${tf}')" class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${tf === timeframe ? 'bg-emerald-600 text-white shadow-lg' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}">
+                        ${tf.toUpperCase()}
+                    </button>
+                `).join('');
+                
+                document.getElementById('imageModal').classList.remove('hidden');
+                document.getElementById('imageModal').classList.add('flex');
+            }
+        }
+
+        // Switch timeframe in image viewer
+        function switchTimeframe(timeframe) {
+            const trade = trades.find(t => t.id === currentViewingTrade);
+            if (trade && trade.images && trade.images[timeframe]) {
+                currentTimeframe = timeframe;
+                document.getElementById('modalImage').src = trade.images[timeframe];
+                
+                // Update tabs
+                const tabsContainer = document.getElementById('timeframeTabs');
+                tabsContainer.innerHTML = Object.keys(trade.images).map(tf => `
+                    <button onclick="switchTimeframe('${tf}')" class="px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${tf === timeframe ? 'bg-emerald-600 text-white shadow-lg' : 'bg-gray-700 text-gray-300 hover:bg-gray-600'}">
+                        ${tf.toUpperCase()}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').classList.add('hidden');
+            document.getElementById('imageModal').classList.remove('flex');
+        }
+
+        // Edit trade
+        function editTrade(id) {
+            const trade = trades.find(t => t.id === id);
+            if (trade) {
+                document.getElementById('editId').value = trade.id;
+                document.getElementById('editDate').value = trade.date;
+                document.getElementById('editSymbol').value = trade.symbol;
+                document.getElementById('editInstrumentType').value = trade.instrumentType || 'forex';
+                document.getElementById('editType').value = trade.type;
+                document.getElementById('editEntryPrice').value = trade.entryPrice;
+                document.getElementById('editTpPrice').value = trade.tp || '';
+                document.getElementById('editSlPrice').value = trade.sl || '';
+                document.getElementById('editLotSize').value = trade.lotSize || trade.quantity || '';
+                document.getElementById('editLotType').value = trade.lotType || 'standard';
+                document.getElementById('editAccountCurrency').value = trade.accountCurrency || 'USD';
+                document.getElementById('editPnl').value = trade.pnl;
+                document.getElementById('editStrategy').value = trade.strategy;
+                document.getElementById('editNotes').value = trade.notes;
+                
+                // Set exit type radio
+                const exitType = trade.exitType || 'manual';
+                const exitRadio = document.querySelector(`input[name="editExitType"][value="${exitType}"]`);
+                if (exitRadio) exitRadio.checked = true;
+                
+                // Store existing images and show them
+                editTempImages = trade.images ? {...trade.images} : {};
+                updateEditAddedTimeframes();
+                
+                editModal.classList.remove('hidden');
+                editModal.classList.add('flex');
+            }
+        }
+
+        // Calculate P&L in edit modal
+        function calculateEditPnL() {
+            const entryPrice = parseFloat(document.getElementById('editEntryPrice').value) || 0;
+            const tpPrice = parseFloat(document.getElementById('editTpPrice').value) || 0;
+            const slPrice = parseFloat(document.getElementById('editSlPrice').value) || 0;
+            const lotSize = parseFloat(document.getElementById('editLotSize').value) || 0;
+            const lotType = document.getElementById('editLotType').value;
+            const instrumentType = document.getElementById('editInstrumentType').value;
+            const tradeType = document.getElementById('editType').value;
+            const symbol = document.getElementById('editSymbol').value;
+            const accountCurrency = document.getElementById('editAccountCurrency').value;
+            const exitType = document.querySelector('input[name="editExitType"]:checked')?.value;
+            
+            if (!entryPrice || !lotSize || !exitType) return;
+            
+            let exitPrice = 0;
+            if (exitType === 'tp') {
+                exitPrice = tpPrice;
+            } else if (exitType === 'sl') {
+                exitPrice = slPrice;
+            } else if (exitType === 'trailing') {
+                exitPrice = slPrice;
+            } else {
+                return; // Manual exit, don't auto-calculate
+            }
+            
+            if (!exitPrice) return;
+            
+            const pipValue = getPipValue(symbol, instrumentType);
+            const contractSize = getContractSize(instrumentType, lotType);
+            
+            let pnl = 0;
+            
+            if (instrumentType === 'forex') {
+                const priceDifference = exitPrice - entryPrice;
+                pnl = (priceDifference / pipValue) * contractSize * lotSize;
+                
+                if (symbol.toUpperCase().includes('JPY')) {
+                    pnl = priceDifference * contractSize * lotSize * 100;
+                }
+                
+                if (accountCurrency !== 'USD') {
+                    const conversionRates = {
+                        'EUR': 1.1,
+                        'GBP': 1.25,
+                        'JPY': 0.007,
+                        'AUD': 0.65,
+                        'CAD': 0.75,
+                        'CHF': 1.1
+                    };
+                    pnl = pnl * (conversionRates[accountCurrency] || 1);
+                }
+            } else if (instrumentType === 'cfd') {
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'crypto') {
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'stocks') {
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'indices') {
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            } else if (instrumentType === 'commodities') {
+                const priceDifference = exitPrice - entryPrice;
+                pnl = priceDifference * contractSize * lotSize;
+            }
+            
+            if (tradeType === 'short') {
+                pnl = -pnl;
+            }
+            
+            document.getElementById('editPnl').value = pnl.toFixed(2);
+        }
+
+        // Add event listeners for edit modal auto-calculation
+        document.getElementById('editEntryPrice').addEventListener('input', calculateEditPnL);
+        document.getElementById('editTpPrice').addEventListener('input', calculateEditPnL);
+        document.getElementById('editSlPrice').addEventListener('input', calculateEditPnL);
+        document.getElementById('editLotSize').addEventListener('input', calculateEditPnL);
+        document.getElementById('editLotType').addEventListener('change', calculateEditPnL);
+        document.getElementById('editInstrumentType').addEventListener('change', calculateEditPnL);
+        document.getElementById('editAccountCurrency').addEventListener('change', calculateEditPnL);
+        document.getElementById('editType').addEventListener('change', calculateEditPnL);
+        document.getElementById('editSymbol').addEventListener('input', calculateEditPnL);
+        document.querySelectorAll('input[name="editExitType"]').forEach(radio => {
+            radio.addEventListener('change', calculateEditPnL);
+        });
+
+        // Save edited trade
+        editForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('editId').value;
+            const index = trades.findIndex(t => t.id === id);
+            const exitType = document.querySelector('input[name="editExitType"]:checked')?.value || 'manual';
+            if (index !== -1) {
+                trades[index] = {
+                    id: id,
+                    date: document.getElementById('editDate').value,
+                    symbol: document.getElementById('editSymbol').value.toUpperCase(),
+                    instrumentType: document.getElementById('editInstrumentType').value,
+                    type: document.getElementById('editType').value,
+                    entryPrice: document.getElementById('editEntryPrice').value,
+                    tp: document.getElementById('editTpPrice').value,
+                    sl: document.getElementById('editSlPrice').value,
+                    lotSize: document.getElementById('editLotSize').value,
+                    lotType: document.getElementById('editLotType').value,
+                    accountCurrency: document.getElementById('editAccountCurrency').value,
+                    exitType: exitType,
+                    pnl: document.getElementById('editPnl').value || 0,
+                    strategy: document.getElementById('editStrategy').value,
+                    notes: document.getElementById('editNotes').value,
+                    images: {...editTempImages}
+                };
+                saveTrades();
+                renderTrades();
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+                editTempImages = {};
+            }
+        });
+
+        // Cancel edit
+        cancelEdit.addEventListener('click', () => {
+            editModal.classList.add('hidden');
+            editModal.classList.remove('flex');
+            editTempImages = {};
+        });
+
+        // Clear all trades
+        clearAll.addEventListener('click', () => {
+            if (confirm('Are you sure you want to delete ALL trades? This cannot be undone.')) {
+                trades = [];
+                saveTrades();
+                renderTrades();
+            }
+        });
+
+        // Close modal when clicking outside
+        editModal.addEventListener('click', (e) => {
+            if (e.target === editModal) {
+                editModal.classList.add('hidden');
+                editModal.classList.remove('flex');
+            }
+        });
+
+        // Close image modal when clicking outside
+        document.getElementById('imageModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('imageModal')) {
+                closeImageModal();
+            }
+        });
+
+        // Initialize
+        document.getElementById('tradeDate').valueAsDate = new Date();
+        renderTrades();
+    </script>
+</body>
+</html>
